@@ -1,16 +1,81 @@
 "use strict";
 
-console.log('"8" + 2 =', "8" + 2, "| typeof:", typeof ("8" + 2));
-console.log('"8" - 2 =', "8" - 2, "| typeof:", typeof ("8" - 2));
-console.log('Number("8") + 2 =', Number("8") + 2, "| typeof:", typeof (Number("8") + 2));
-console.log('"12" > "3" =', "12" > "3", "| typeof:", typeof ("12" > "3"));
-console.log('12 === "12" =', 12 === "12", "| typeof:", typeof (12 === "12"));
-console.log('Number("") =', Number(""), "| typeof:", typeof Number(""));
-console.log('Number("text") =', Number("text"), "| typeof:", typeof Number("text"));
-console.log('Boolean("false") =', Boolean("false"), "| typeof:", typeof Boolean("false"));
+// 1) "8" + 2
+{
+  const result = "8" + 2;
+  console.log('1) "8" + 2');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
 
-const v9 = typeof null;
-console.log("typeof null =", v9, "| тип самого результата:", typeof v9);
+// 2) "8" - 2
+{
+  const result = "8" - 2;
+  console.log('2) "8" - 2');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
 
-const v10 = typeof NaN;
-console.log("typeof NaN =", v10, "| тип самого результата:", typeof v10);
+// 3) Number("16") + 4   <-- ваш пример
+{
+  const result = Number("16") + 4;
+  console.log('3) Number("16") + 4');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
+
+// 4) "12" > "3"
+{
+  const result = "12" > "3";
+  console.log('4) "12" > "3"');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
+
+// 5) 12 === "12"
+{
+  const result = 12 === "12";
+  console.log('5) 12 === "12"');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
+
+// 6) Number("")
+{
+  const result = Number("");
+  console.log('6) Number("")');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
+
+// 7) Number("text")
+{
+  const result = Number("text");
+  console.log('7) Number("text")');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
+
+// 8) Boolean("false")
+{
+  const result = Boolean("false");
+  console.log('8) Boolean("false")');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
+
+// 9) typeof null
+{
+  const result = typeof null;
+  console.log('9) typeof null');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}
+
+// 10) typeof NaN
+{
+  const result = typeof NaN;
+  console.log('10) typeof NaN');
+  console.log("Результат:", result);
+  console.log("Тип результата:", typeof result);
+}

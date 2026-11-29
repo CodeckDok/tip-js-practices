@@ -1,7 +1,7 @@
 "use strict";
 
-const studentName = "Иван Иванов";
-const groupName = "ИВТ-21";
+const studentName = "Данила";
+const groupName = "ЭФБО-13-25";
 const practiceNumber = 1;
 
 console.log(`Студент: ${studentName}`);
