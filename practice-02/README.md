@@ -12,7 +12,7 @@
 - ОС: Windows 11
 - Node.js: v24.11.0 (LTS)
 - npm: 11.6.1
-- Браузер (для DevTools): Google Chrome 142
+- Браузер (для DevTools): Google Chrome
 
 ## 2. Запуск
 
