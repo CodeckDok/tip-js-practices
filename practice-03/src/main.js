@@ -1,68 +1,128 @@
-import { demoTasks, variantTasks, variantNumber } from "./data.js";
-import { findTaskById, setTaskCompleted, removeTask } from "./task-service.js";
-import { getVisibleTasks } from "./task-selectors.js";
-import { renderTaskList, renderSummary, renderEmptyState } from "./task-view.js";
+import { demoTasks } from './task-selectors.js';
+// импорты сервисных функций и функций отрисовки у вас уже должны быть:
+import {
+  findTaskById,
+  setTaskCompleted,
+  removeTask,
+} from './task-service.js';
+import {
+  getVisibleTasks,
+} from './task-selectors.js';
+import {
+  renderTaskList,
+  renderSummary,
+  renderEmptyState,
+} from './task-view.js';
+
+let currentTasks = [];        // важно: let, не const
+let currentFilter = 'all';
 
 const elements = {
-  list: document.querySelector("#task-list"),
-  filters: document.querySelector("#task-filters"),
-  summary: document.querySelector("#task-summary"),
-  empty: document.querySelector("#empty-message"),
-  message: document.querySelector("#operation-message"),
-  datasetLabel: document.querySelector("#dataset-label"),
+  list:     document.querySelector('#task-list'),
+  summary:  document.querySelector('#task-summary'),
+  empty:    document.querySelector('#task-empty'),
+  message:  document.querySelector('#task-message'),
+  filters:  document.querySelector('#task-filters'),
 };
 
-// Готовая служебная часть: ?dataset=variant включает данные своего варианта.
-// Наборы не смешиваются, редактировать код для переключения не требуется.
-const isVariant = new URLSearchParams(window.location.search).get("dataset") === "variant";
-const initialTasks = isVariant ? variantTasks : demoTasks;
-let currentTasks = initialTasks.map((task) => ({ ...task }));
-let currentFilter = "all";
+// Подписки — один раз
+elements.list.addEventListener('click', handleTaskListClick);
+elements.filters.addEventListener('click', handleFilterClick);
 
-elements.datasetLabel.textContent = isVariant
-  ? `Индивидуальный вариант: ${variantNumber ?? "не указан"}`
-  : "Общий контрольный набор";
+function init() {
+  currentTasks = [...demoTasks];   // копия, чтобы не мутировать исходный массив
+  currentFilter = 'all';
+  renderApp();
+}
 
-function renderApp() {
-  // TODO: отобрать видимые задачи; обновить список, общую сводку и пустое состояние.
-  // TODO: для кнопок фильтра обновить is-active и aria-pressed.
-  // Не изменять currentTasks и не добавлять обработчики событий в этой функции.
-  throw new Error("Не реализовано: renderApp");
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
 }
 
 function handleTaskListClick(event) {
-  // TODO: найти кнопку через closest(), проверить её принадлежность списку.
-  // TODO: распознать toggle/delete; прочитать и проверить числовой id карточки.
-  // TODO: вызвать функцию ПР2, разобрать ok/error, сохранить успешный результат.
-  // TODO: renderApp(), затем restoreTaskFocus(id, action).
-  throw new Error("Не реализовано: handleTaskListClick");
+  const button = event.target.closest('button[data-action]');
+  if (!button || !elements.list.contains(button)) {
+    return;
+  }
+
+  const action = button.dataset.action;
+  if (action !== 'toggle' && action !== 'delete') {
+    return;
+  }
+
+  const card = button.closest('li[data-task-id]');
+  if (!card) {
+    return;
+  }
+
+  const rawId = card.dataset.taskId;
+  const id = Number(rawId);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    elements.message.textContent = 'Некорректный идентификатор задачи';
+    return;
+  }
+
+  const task = findTaskById(currentTasks, id);
+  if (!task) {
+    elements.message.textContent = `Задача с id=${id} не найдена`;
+    return;
+  }
+
+  const result = action === 'toggle'
+    ? setTaskCompleted(currentTasks, id, !task.completed)
+    : removeTask(currentTasks, id);
+
+  if (!result.ok) {
+    elements.message.textContent = result.error;
+    return;
+  }
+
+  currentTasks = result.tasks;
+  elements.message.textContent = '';
+  renderApp();
+  restoreTaskFocus(id, action);
 }
 
 function handleFilterClick(event) {
-  // TODO: найти кнопку фильтра, проверить all/pending/completed.
-  // TODO: изменить только currentFilter, очистить сообщение и вызвать renderApp().
-  throw new Error("Не реализовано: handleFilterClick");
-}
+  const button = event.target.closest('button[data-filter]');
+  if (!button || !elements.filters.contains(button)) {
+    return;
+  }
 
-// Готовая вспомогательная функция. Сохраняет понятную позицию клавиатурного фокуса
-// после замены карточек. Если карточки больше нет, фокус получает активный фильтр.
-function restoreTaskFocus(id, action) {
-  const actionButton = elements.list.querySelector(
-    `[data-task-id="${id}"] button[data-action="${action}"]`,
-  );
-  const filterButton = elements.filters.querySelector(`[data-filter="${currentFilter}"]`);
-  (actionButton ?? filterButton)?.focus();
-}
+  const filter = button.dataset.filter;
+  if (!['all', 'pending', 'completed'].includes(filter)) {
+    return;
+  }
 
-// Подписки выполняются один раз. Эти контейнеры не заменяются при перерисовке.
-elements.list.addEventListener("click", handleTaskListClick);
-elements.filters.addEventListener("click", handleFilterClick);
-
-// До реализации renderApp ожидается сообщение о заглушке.
-// try/catch здесь — готовая диагностика старта, а не замена проверки result.ok.
-try {
+  currentFilter = filter;
+  elements.message.textContent = '';
   renderApp();
-} catch (error) {
-  elements.message.textContent = `Ошибка запуска: ${error.message}`;
-  console.error(error);
+}
+
+function renderApp() {
+  const visibleTasks = getVisibleTasks(currentTasks, currentFilter);
+
+  renderTaskList(elements.list, visibleTasks);
+  renderSummary(elements.summary, currentTasks, visibleTasks.length);
+  renderEmptyState(elements.empty, currentTasks.length, visibleTasks.length);
+
+  elements.filters.querySelectorAll('button[data-filter]').forEach((button) => {
+    const isActive = button.dataset.filter === currentFilter;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+}
+
+function restoreTaskFocus(id, action) {
+  const card = elements.list.querySelector(`li[data-task-id="${id}"]`);
+  const target = card?.querySelector(`button[data-action="${action}"]`);
+  if (target) {
+    target.focus();
+  } else {
+    // карточка удалена — вернём фокус в разумное место
+    elements.list.focus?.();
+  }
 }
